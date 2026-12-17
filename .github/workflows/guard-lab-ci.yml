@@ -1,0 +1,36 @@
+name: Trust Boundary Lab — deterministic demo quality gate
+on:
+  pull_request:
+    paths:
+      - "docs/guard-core.js"
+      - "guard-core.js"
+      - "docs/guard-lab.html"
+      - "guard-lab.html"
+      - "tests/guard-core.test.cjs"
+      - ".github/workflows/guard-lab-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/guard-core.js"
+      - "guard-core.js"
+      - "docs/guard-lab.html"
+      - "guard-lab.html"
+      - "tests/guard-core.test.cjs"
+      - ".github/workflows/guard-lab-ci.yml"
+permissions:
+  contents: read
+jobs:
+  verify-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run zero-dependency checks
+        run: |
+          node --version
+          node --check docs/guard-core.js
+          node --test tests/guard-core.test.cjs
+          cmp -s docs/guard-core.js guard-core.js
+          cmp -s docs/guard-lab.html guard-lab.html
