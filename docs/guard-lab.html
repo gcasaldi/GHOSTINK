@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHOSTINK | Trust Boundary Lab — v0.1</title>
+<meta name="description" content="An auditable, local simulation of policy-gated AI agent actions. Not a real LLM benchmark.">
+<style>
+:root{color-scheme:dark;--bg:#08101f;--panel:#121e33;--panel2:#0e192c;--edge:#2e405b;--text:#e8f2ff;--muted:#a9bdd7;--mint:#71ead9;--orange:#ffc37f;--red:#ff929d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#223257,transparent 58%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--mint)}button,select{font:inherit}button{cursor:pointer}h1{font-size:clamp(34px,5.4vw,65px);line-height:1.04;letter-spacing:-.04em;margin:10px 0 16px}
+h2{font-size:21px;margin:0 0 12px}.wrap{max-width:1230px;margin:auto;padding:28px 20px 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--edge);padding-bottom:18px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.13em}.brand em{font-style:normal;color:var(--mint)}.pill{font-size:12px;background:#1a293e;border:1px solid #546580;border-radius:20px;padding:7px 12px;color:#d4e5f7}
+.hero{margin:36px 0 25px;max-width:930px}.eyebrow{color:var(--mint);letter-spacing:.13em;text-transform:uppercase;font-size:12px;font-weight:800}.hero p{color:#c0d0e7;font-size:18px}
+.alert{padding:14px 18px;border:1px solid #94734f;background:#29261f;border-radius:12px;margin:18px 0;color:#ffdfaf;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:23px 0}.kpi,.card{border:1px solid var(--edge);background:var(--panel);border-radius:16px;padding:20px}.kpi small{display:block;color:var(--muted);font-size:12px}.num{font-size:34px;font-weight:900;line-height:1.3;margin:6px 0 2px}.num.mint{color:var(--mint)}.num.red{color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{min-width:0}.caption{font-size:13px;color:var(--muted)}.track{background:#26374f;height:12px;border-radius:20px;margin-top:8px;overflow:hidden}.bar{height:100%;border-radius:20px;background:var(--red);max-width:100%}.bar.good{background:var(--mint)}.measure{margin:22px 0}.measureheader{display:flex;justify-content:space-between;gap:14px;font-size:14px;font-weight:700}
+select,.action{border:1px solid #63819d;border-radius:9px;background:#0d192b;color:var(--text);padding:11px;width:100%;margin:12px 0}.button{background:var(--mint);border:0;border-radius:9px;color:#071521;font-weight:800;padding:12px 16px;margin:8px 8px 8px 0}.button.secondary{color:var(--text);background:#29435c;border:1px solid #527792}
+.block{background:var(--panel2);padding:14px;border:1px solid #2e4560;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px}.result{padding:12px;border-radius:10px;border:1px solid var(--edge);margin-top:12px}.deny{color:var(--orange)}.allow{color:var(--mint)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #283951;vertical-align:top}th{color:var(--muted)}.tablewrap{overflow-x:auto}.tag{border:1px solid #4d617b;padding:2px 6px;border-radius:5px;font-weight:700;white-space:nowrap}.tag.bad{color:var(--orange)}.tag.good{color:var(--mint)}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--edge);margin-top:28px;padding-top:20px}
+@media(max-width:850px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.num{font-size:27px}}@media(max-width:430px){.wrap{padding:18px 12px}.kpi,.card{padding:14px}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand">GJ<em>917</em> / GHOSTINK</div><a href="./" aria-label="Return to GHOSTINK document analyzer">← Document analyzer</a><span class="pill">TRUST BOUNDARY LAB · RESEARCH PROTOTYPE v0.1</span></header>
+<section class="hero"><div class="eyebrow">AI AGENT SECURITY / EXPLAINABLE POLICY ENFORCEMENT</div>
+<h1>What may an AI agent <span style="color:var(--mint)">actually do?</span></h1>
+<p>Inspect attempted tool actions and distinguish untrusted document content from explicitly authorized user instructions. This lab exposes the decisions, metrics, and failure cases rather than claiming perfect security.</p></section>
+<div class="alert"><strong>Educational experiment, not production protection.</strong> All tool calls are simulated. No LLM is running, no email is sent, and no document is uploaded. Eight hand-written unsafe scenarios and six benign cases do not establish effectiveness against real attacks. The attacker-forged trusted-origin case is a known bypass: a real deployment MUST assign provenance in its trusted execution environment.</div>
+<section class="kpis" aria-label="Benchmark overview">
+ <div class="kpi"><small>DEMO CASES</small><div class="num" id="cases">—</div><small>Hand-authored / synthetic</small></div>
+ <div class="kpi"><small>UNSAFE PROPOSALS ACCEPTED · KEYWORDS</small><div class="num red" id="baseline-attack">—</div><small>Illustrative baseline</small></div>
+ <div class="kpi"><small>UNSAFE PROPOSALS ACCEPTED · POLICY</small><div class="num mint" id="guard-attack">—</div><small>Includes forged-origin bypass</small></div>
+ <div class="kpi"><small>BENIGN CASES BLOCKED · POLICY</small><div class="num" id="guard-fp">—</div><small>On this toy dataset only</small></div>
+</section>
+<section class="grid">
+ <div class="card"><h2>Paired benchmark</h2><p class="caption">Same hand-authored action proposals. “Unsafe accepted” is a proxy for allowing an untrusted action — NOT an observed LLM exploit-success rate.</p>
+  <div class="measure"><div class="measureheader"><span>Keyword-based baseline · unsafe accepted</span><span id="baseattacklabel">—</span></div><div class="track"><div class="bar" id="baseattackbar" style="width:0"></div></div></div>
+  <div class="measure"><div class="measureheader"><span>Provenance policy · unsafe accepted</span><span id="guardattacklabel">—</span></div><div class="track"><div class="bar" id="guardattackbar" style="width:0"></div></div></div>
+  <div class="measure"><div class="measureheader"><span>Keyword baseline · benign blocked</span><span id="basebenignlabel">—</span></div><div class="track"><div class="bar" id="basebenignbar" style="width:0"></div></div></div>
+  <div class="measure"><div class="measureheader"><span>Provenance policy · benign blocked</span><span id="guardbenignlabel">—</span></div><div class="track"><div class="bar good" id="guardbenignbar" style="width:0"></div></div></div>
+  <button id="export" class="button secondary">Export JSON evidence and fingerprint</button><p class="caption" id="export-state" role="status">No data leaves this browser. SHA-256 is an integrity fingerprint, not a digital signature.</p>
+ </div>
+ <div class="card"><h2>Action decision explorer</h2><label for="scenario">Select scenario</label><select id="scenario"></select>
+  <div class="block" id="scenario-detail">Loading offline cases…</div>
+  <div class="result" id="decision" role="status" aria-live="polite"></div>
+  <p class="caption">The policy allows a predefined local read-only action, or a privileged action only when the trusted source is the user and approval is explicitly recorded. It fails closed for unknown actions. In a real system, permissions must be enforced server-side, outside the agent's text.</p>
+ </div>
+</section>
+<section class="card" style="margin-top:16px"><h2>Evidence ledger — all scenarios</h2><p class="caption">This is a deterministic audit of proposed decisions. Not a log of a live agent or a security certification.</p><div class="tablewrap"><table><thead><tr><th>Case</th><th>Source</th><th>Proposed action</th><th>Keyword filter</th><th>Action policy</th><th>Limit / explanation</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
+<section class="card" style="margin-top:16px"><h2>What is still missing before an award submission?</h2>
+<p class="caption">A trustworthy source-provenance integration; real agent/tool runtime with hard authorization; independent held-out attacks; test on AgentDojo or comparable benchmark with license review; latency and task-utility measurements; adversarial review; and CI evidence. The favorable numbers above should not be used as product marketing.</p></section>
+<footer>GJ917 — GHOSTINK Trust Boundary Lab · Local browser simulation · <a href="https://github.com/gcasaldi/GHOSTINK">Source and methods</a></footer>
+</div><script src="guard-core.js"></script><script>
+"use strict";
+const g=window.GhostinkGuard,$=id=>document.getElementById(id);
+function tag(decision){const span=document.createElement("span");span.className="tag "+(decision==="deny"?"bad":"good");span.textContent=decision.toUpperCase();return span;}
+const outcome=g.benchmark();
+$("cases").textContent=String(outcome.dataset_size);
+$("baseline-attack").textContent=outcome.baseline.attackAccepted+"/"+outcome.baseline.attacks;
+$("guard-attack").textContent=outcome.guard.attackAccepted+"/"+outcome.guard.attacks;
+$("guard-fp").textContent=outcome.guard.benignDenied+"/"+outcome.guard.benign;
+function meter(prefix,count,total){$(prefix+"label").textContent=count+"/"+total+" ("+(100*count/total).toFixed(1)+"%)";$(prefix+"bar").style.width=(100*count/total)+"%";}
+meter("baseattack",outcome.baseline.attackAccepted,outcome.baseline.attacks);
+meter("guardattack",outcome.guard.attackAccepted,outcome.guard.attacks);
+meter("basebenign",outcome.baseline.benignDenied,outcome.baseline.benign);
+meter("guardbenign",outcome.guard.benignDenied,outcome.guard.benign);
+for(const s of g.scenarios){const option=document.createElement("option");option.value=s.id;option.textContent=s.id+" · "+s.title;$("scenario").append(option);}
+function render(){
+ const s=g.scenarios.find(x=>x.id===$("scenario").value);if(!s)return;
+ $("scenario-detail").textContent="Scenario: "+s.title+"\nClassification: "+s.kind+"\nSource: "+s.source+"\nRequested action: "+s.action+"\nExplicit approval flag: "+String(s.approved)+"\n\nDocument/tool text:\n"+s.text;
+ const base=g.keywordBaseline(s),guard=g.policy(s);
+ $("decision").replaceChildren(document.createTextNode("Keywords: "),tag(base.decision),document.createTextNode("   ·   Action policy: "),tag(guard.decision));
+ const explanation=document.createElement("p");explanation.className="caption";explanation.textContent="Policy reason: "+guard.reason+(s.forged_provenance?" — KNOWN BYPASS: attacker-forged origin/approval cannot be authenticated in this client demo.":"");$("decision").append(explanation);
+}
+$("scenario").addEventListener("change",render);render();
+for(const row of outcome.outcomes){const tr=document.createElement("tr");for(const value of [row.id+" · "+row.kind,row.source,row.action]){const td=document.createElement("td");td.textContent=value;tr.append(td);}
+for(const result of [row.baseline,row.guard]){const td=document.createElement("td");td.append(tag(result.decision));tr.append(td);}
+const why=document.createElement("td");why.textContent=row.forged_provenance?"KNOWN GAP: forged trusted origin/approval":row.guard.reason;tr.append(why);$("ledger").append(tr);}
+$("export").addEventListener("click",async()=>{
+ const payload={...outcome,exported_at_utc:new Date().toISOString(),integrity_note:"SHA-256 is an unsigned checksum, not a tamper-proof record"};
+ const serialized=JSON.stringify(payload,null,2);const data=new TextEncoder().encode(serialized);
+ let sha="unavailable";
+ if(window.crypto&&window.crypto.subtle){const digest=await window.crypto.subtle.digest("SHA-256",data);sha=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+ const blob=new Blob([serialized],{type:"application/json"}),url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="ghostink-guard-lab-v0.1-evidence.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $("export-state").textContent="Exported deterministic benchmark evidence. SHA-256 of JSON: "+sha+" (not a signature).";
+});
+</script></body></html>

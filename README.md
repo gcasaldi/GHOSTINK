@@ -42,3 +42,11 @@ The **synthetic.pdf** label in the original walkthrough was a fictional example 
 Relevant guidance: [OWASP LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) and the [OWASP Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html). A string-matching scanner cannot prevent indirect prompt injection; effective protections include trust boundaries, restricted tool privileges, authorization checks, and human review.
 
 The GitHub Pages assets are mirrored in `/` and `/docs` to support either GitHub Pages branch folder configuration.
+
+## Trust Boundary Lab — v0.1 (research prototype)
+
+The repository also includes a [browser-only decision / benchmark dashboard](https://gcasaldi.github.io/GHOSTINK/guard-lab.html) (source: `docs/guard-lab.html`, `docs/guard-core.js`; mirrored in root). It compares a deliberately weak keyword-based filter with a **deterministic allowlist-based tool-action policy** using a small **hand-authored 14-scenario demonstration**. Every simulated action is either allowed or denied; no LLM, file change, email, web request, or autonomous agent executes. The dashboard renders per-scenario decisions, a paired comparison, and downloadable JSON evidence with an unsigned SHA-256 integrity fingerprint.
+
+**Security limitations:** the implementation cannot authenticate source provenance or approval fields and intentionally includes a **forged trusted-origin case that bypasses the policy**. In a real deployment, authenticated trusted metadata and tool authorization must be supplied and enforced by the host, not by a client page or LLM. Demo figures are not a real-world attack success rate, don't demonstrate novelty or efficacy, and have not yet been validated against independent benchmarks (AgentDojo/InjecAgent). The project's original PDF heuristics remain unchanged.
+
+Run zero-dependency checks: `node --test tests/guard-core.test.cjs`. Public site link may not show the lab until the feature pull request is approved and deployed.
